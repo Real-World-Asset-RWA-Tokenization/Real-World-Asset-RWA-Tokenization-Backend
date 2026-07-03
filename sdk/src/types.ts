@@ -25,7 +25,8 @@ export interface DividendInfo {
   totalDistributed: string;
   totalUndistributed: string;
   distPerShare: string;
-  totalShares: string;
+  totalSnapshot: string;
+  snapshotCount: number;
   snapshotLedger: number;
 }
 

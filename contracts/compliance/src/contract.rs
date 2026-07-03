@@ -1,6 +1,6 @@
 use soroban_sdk::{
     contract, contracterror, contractimpl, contracttype, panic_with_error,
-    Address, Env, IntoVal, String, Symbol, Val, Vec,
+    Address, BytesN, Env, IntoVal, String, Symbol, Val, Vec,
 };
 
 use crate::storage;
@@ -421,11 +421,45 @@ impl Compliance {
         storage::write_administrator(&e, &new_admin);
     }
 
+    // ----- SEP-49 Upgrade -----
+
+    pub fn upgrade(e: Env, admin: Address, wasm_hash: BytesN<32>) {
+        admin.require_auth();
+        Self::require_admin(&e, &admin);
+        e.deployer().update_current_contract_wasm(wasm_hash);
+    }
+
+    // ----- RBAC -----
+
+    pub fn grant_role(e: Env, admin: Address, user: Address, role: Symbol) {
+        admin.require_auth();
+        Self::require_admin(&e, &admin);
+        storage::grant_role(&e, &user, &role);
+    }
+
+    pub fn revoke_role(e: Env, admin: Address, user: Address, role: Symbol) {
+        admin.require_auth();
+        Self::require_admin(&e, &admin);
+        storage::revoke_role(&e, &user, &role);
+    }
+
+    pub fn has_role_func(e: Env, user: Address, role: Symbol) -> bool {
+        storage::has_role(&e, &user, &role)
+    }
+
     // ----- Internal -----
 
-    fn require_admin(e: &Env, admin: &Address) {
+    fn require_admin(e: &Env, addr: &Address) {
         let stored = storage::read_administrator(e);
-        if admin != &stored {
+        let admin_role = Symbol::new(e, "ADMIN");
+        if addr != &stored && !storage::has_role(e, addr, &admin_role) {
+            panic_with_error!(e, ComplianceError::Unauthorized);
+        }
+    }
+
+    fn require_role(e: &Env, addr: &Address, role: &Symbol) {
+        let stored = storage::read_administrator(e);
+        if addr != &stored && !storage::has_role(e, addr, role) {
             panic_with_error!(e, ComplianceError::Unauthorized);
         }
     }

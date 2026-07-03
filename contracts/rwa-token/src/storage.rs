@@ -317,6 +317,38 @@ pub fn track_balance_change(e: &Env, addr: &Address, old_balance: i128, new_bala
     }
 }
 
+// ----- RBAC -----
+
+pub fn has_role(e: &Env, addr: &Address, role: &Symbol) -> bool {
+    let mut key = Bytes::new(e);
+    key.append(&Bytes::from_slice(e, b"rwa_role_"));
+    key.append(&addr.to_xdr(e));
+    key.append(&role.to_xdr(e));
+    let hash = e.crypto().sha256(&key);
+    let hash_key = BytesN::from_array(e, &hash.to_array());
+    e.storage().instance().get(&hash_key).unwrap_or(false)
+}
+
+pub fn grant_role(e: &Env, addr: &Address, role: &Symbol) {
+    let mut key = Bytes::new(e);
+    key.append(&Bytes::from_slice(e, b"rwa_role_"));
+    key.append(&addr.to_xdr(e));
+    key.append(&role.to_xdr(e));
+    let hash = e.crypto().sha256(&key);
+    let hash_key = BytesN::from_array(e, &hash.to_array());
+    e.storage().instance().set(&hash_key, &true);
+}
+
+pub fn revoke_role(e: &Env, addr: &Address, role: &Symbol) {
+    let mut key = Bytes::new(e);
+    key.append(&Bytes::from_slice(e, b"rwa_role_"));
+    key.append(&addr.to_xdr(e));
+    key.append(&role.to_xdr(e));
+    let hash = e.crypto().sha256(&key);
+    let hash_key = BytesN::from_array(e, &hash.to_array());
+    e.storage().instance().remove(&hash_key);
+}
+
 pub fn read_holders(e: &Env, page: u32, page_size: u32) -> Vec<Address> {
     let count = read_holder_count(e);
     let start = page * page_size;

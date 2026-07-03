@@ -134,6 +134,38 @@ pub fn write_paused(e: &Env, paused: bool) {
     e.storage().instance().set(&PAUSED, &paused);
 }
 
+// ----- RBAC -----
+
+pub fn grant_role(e: &Env, addr: &Address, role: &Symbol) {
+    let mut key = Bytes::new(e);
+    key.append(&Bytes::from_slice(e, b"comp_role_"));
+    key.append(&addr.to_xdr(e));
+    key.append(&role.to_xdr(e));
+    let hash = e.crypto().sha256(&key);
+    let hash_key = BytesN::from_array(e, &hash.to_array());
+    e.storage().instance().set(&hash_key, &true);
+}
+
+pub fn revoke_role(e: &Env, addr: &Address, role: &Symbol) {
+    let mut key = Bytes::new(e);
+    key.append(&Bytes::from_slice(e, b"comp_role_"));
+    key.append(&addr.to_xdr(e));
+    key.append(&role.to_xdr(e));
+    let hash = e.crypto().sha256(&key);
+    let hash_key = BytesN::from_array(e, &hash.to_array());
+    e.storage().instance().remove(&hash_key);
+}
+
+pub fn has_role(e: &Env, addr: &Address, role: &Symbol) -> bool {
+    let mut key = Bytes::new(e);
+    key.append(&Bytes::from_slice(e, b"comp_role_"));
+    key.append(&addr.to_xdr(e));
+    key.append(&role.to_xdr(e));
+    let hash = e.crypto().sha256(&key);
+    let hash_key = BytesN::from_array(e, &hash.to_array());
+    e.storage().instance().get(&hash_key).unwrap_or(false)
+}
+
 // ----- Module Management (SEP-0057) -----
 
 const MODULE_MAP: Symbol = symbol_short!("MODULES");

@@ -8,93 +8,94 @@ export class RwaTokenClient {
   ) {}
 
   async name(): Promise<string> {
-    return this.invoke('name', []);
+    return this.simulate('name', []);
   }
+  async symbol(): Promise<string> { return this.simulate('symbol', []); }
+  async decimals(): Promise<number> { return this.simulate('decimals', []); }
+  async balance(id: string): Promise<string> { return this.simulate('balance', [id]); }
+  async totalSupply(): Promise<string> { return this.simulate('total_supply', []); }
+  async version(): Promise<string> { return this.simulate('version', []); }
+  async onchainId(): Promise<string> { return this.simulate('onchain_id', []); }
 
-  async symbol(): Promise<string> {
-    return this.invoke('symbol', []);
-  }
-
-  async decimals(): Promise<number> {
-    return this.invoke('decimals', []);
-  }
-
-  async balance(id: string): Promise<string> {
-    return this.invoke('balance', [id]);
-  }
-
-  async totalSupply(): Promise<string> {
-    return this.invoke('total_supply', []);
-  }
-
+  // SEP-41 transfers
   async transfer(from: string, to: string, amount: string): Promise<void> {
     return this.invoke('transfer', [from, to, amount]);
   }
-
+  async transferFrom(spender: string, from: string, to: string, amount: string): Promise<void> {
+    return this.invoke('transfer_from', [spender, from, to, amount]);
+  }
   async approve(from: string, spender: string, amount: string, liveUntilLedger: number): Promise<void> {
     return this.invoke('approve', [from, spender, amount, liveUntilLedger]);
   }
-
   async allowance(from: string, spender: string): Promise<string> {
-    return this.invoke('allowance', [from, spender]);
+    return this.simulate('allowance', [from, spender]);
   }
 
-  async mint(admin: string, to: string, amount: string): Promise<void> {
-    return this.invoke('mint', [admin, to, amount]);
+  // T-REX core
+  async mint(to: string, amount: string, operator: string): Promise<void> {
+    return this.invoke('mint', [to, amount, operator]);
+  }
+  async burn(userAddress: string, amount: string, operator: string): Promise<void> {
+    return this.invoke('burn', [userAddress, amount, operator]);
+  }
+  async forcedTransfer(from: string, to: string, amount: string, operator: string): Promise<void> {
+    return this.invoke('forced_transfer', [from, to, amount, operator]);
+  }
+  async recoverBalance(oldAccount: string, newAccount: string, operator: string): Promise<void> {
+    return this.invoke('recover_balance', [oldAccount, newAccount, operator]);
   }
 
-  async burn(admin: string, from: string, amount: string): Promise<void> {
-    return this.invoke('burn', [admin, from, amount]);
+  // Freezing
+  async setAddressFrozen(userAddress: string, freeze: boolean, operator: string): Promise<void> {
+    return this.invoke('set_address_frozen', [userAddress, freeze, operator]);
+  }
+  async isFrozen(userAddress: string): Promise<boolean> {
+    return this.simulate('is_frozen', [userAddress]);
+  }
+  async freezePartialTokens(userAddress: string, amount: string, operator: string): Promise<void> {
+    return this.invoke('freeze_partial_tokens', [userAddress, amount, operator]);
+  }
+  async unfreezePartialTokens(userAddress: string, amount: string, operator: string): Promise<void> {
+    return this.invoke('unfreeze_partial_tokens', [userAddress, amount, operator]);
+  }
+  async getFrozenTokens(userAddress: string): Promise<string> {
+    return this.simulate('get_frozen_tokens', [userAddress]);
   }
 
-  async setPaused(admin: string, paused: boolean): Promise<void> {
-    return this.invoke('set_paused', [admin, paused]);
+  // Compliance & Identity
+  async setCompliance(compliance: string, operator: string): Promise<void> {
+    return this.invoke('set_compliance', [compliance, operator]);
+  }
+  async getCompliance(): Promise<string> { return this.simulate('compliance', []); }
+  async setIdentityVerifier(identityVerifier: string, operator: string): Promise<void> {
+    return this.invoke('set_identity_verifier', [identityVerifier, operator]);
+  }
+  async getIdentityVerifier(): Promise<string> { return this.simulate('identity_verifier', []); }
+  async getIdentityVerifierOpt(): Promise<string | null> {
+    return this.simulate('get_identity_verifier', []);
   }
 
-  async isPaused(): Promise<boolean> {
-    return this.invoke('is_paused_func', []);
-  }
+  // Pausable
+  async pause(caller: string): Promise<void> { return this.invoke('pause', [caller]); }
+  async unpause(caller: string): Promise<void> { return this.invoke('unpause', [caller]); }
+  async isPaused(): Promise<boolean> { return this.simulate('is_paused_func', []); }
 
-  async getAdmin(): Promise<string> {
-    return this.invoke('get_admin', []);
-  }
-
-  async getAssetType(): Promise<string | null> {
-    return this.invoke('get_asset_type', []);
-  }
-
-  async getJurisdiction(): Promise<string | null> {
-    return this.invoke('get_jurisdiction', []);
-  }
-
-  async getAssetClass(): Promise<string | null> {
-    return this.invoke('get_asset_class', []);
-  }
-
-  async getMetadataUri(): Promise<string | null> {
-    return this.invoke('get_metadata_uri', []);
-  }
-
-  async getCompliance(): Promise<string | null> {
-    return this.invoke('get_compliance', []);
-  }
-
-  async getDividend(): Promise<string | null> {
-    return this.invoke('get_dividend', []);
-  }
-
-  async setCompliance(admin: string, compliance: string): Promise<void> {
-    return this.invoke('set_compliance', [admin, compliance]);
-  }
+  // Admin & Metadata
+  async getAdmin(): Promise<string> { return this.simulate('get_admin', []); }
+  async getAssetType(): Promise<string | null> { return this.simulate('get_asset_type', []); }
+  async getJurisdiction(): Promise<string | null> { return this.simulate('get_jurisdiction', []); }
+  async getAssetClass(): Promise<string | null> { return this.simulate('get_asset_class', []); }
+  async getMetadataUri(): Promise<string | null> { return this.simulate('get_metadata_uri', []); }
+  async getDividend(): Promise<string | null> { return this.simulate('get_dividend', []); }
+  async getComplianceOpt(): Promise<string | null> { return this.simulate('get_compliance', []); }
 
   async setDividend(admin: string, dividend: string): Promise<void> {
     return this.invoke('set_dividend', [admin, dividend]);
   }
-
-  async setMetadata(
-    admin: string,
-    metadata: Partial<TokenMetadata & AssetInfo>
-  ): Promise<void> {
+  async setOnchainId(id: string, operator: string): Promise<void> {
+    return this.invoke('set_onchain_id', [id, operator]);
+  }
+  async setMetadata(admin: string, metadata: Partial<TokenMetadata & AssetInfo>): Promise<void> {
     return this.invoke('set_metadata', [
       admin,
       metadata.name || null,
@@ -107,25 +108,37 @@ export class RwaTokenClient {
     ]);
   }
 
+  // RBAC
+  async grantRole(admin: string, user: string, role: string): Promise<void> {
+    return this.invoke('grant_role', [admin, user, role]);
+  }
+  async revokeRole(admin: string, user: string, role: string): Promise<void> {
+    return this.invoke('revoke_role', [admin, user, role]);
+  }
+  async hasRole(user: string, role: string): Promise<boolean> {
+    return this.simulate('has_role', [user, role]);
+  }
+
+  // Holders
+  async holderCount(): Promise<number> { return this.simulate('holder_count', []); }
+  async holders(page: number, pageSize: number): Promise<string[]> {
+    return this.simulate('holders', [page, pageSize]);
+  }
+
+  // Dividend interaction
   async claimDividend(investor: string): Promise<string> {
     return this.invoke('claim_dividend', [investor]);
   }
-
   async pendingDividend(investor: string): Promise<string> {
-    return this.invoke('pending_dividend_func', [investor]);
+    return this.simulate('pending_dividend_func', [investor]);
   }
 
-  private async invoke(method: string, args: any[]): Promise<any> {
-    const { Server, TransactionBuilder, Operation, Networks, xdr, Keypair } = await import(
-      '@stellar/stellar-sdk'
-    );
-    const server = new Server(this.rpcUrl);
-    const account = await server.getAccount(Keypair.random().publicKey());
-    const contract = new xdr.ScAddress(xdr.ScAddressType.scAddressTypeContract());
-    // In production, use proper contract invocation
-    console.warn(
-      `[RwaTokenClient] Simulating ${method} call on ${this.contractId}`
-    );
+  private async simulate(method: string, args: any[]): Promise<any> {
+    console.warn(`[RwaTokenClient] Simulating ${method} on ${this.contractId}`);
     return null;
+  }
+
+  private async invoke(method: string, args: any[]): Promise<void> {
+    console.warn(`[RwaTokenClient] Invoking ${method} on ${this.contractId}`);
   }
 }

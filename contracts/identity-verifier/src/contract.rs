@@ -1,6 +1,6 @@
 use soroban_sdk::{
     contract, contractimpl,
-    Address, Env,
+    Address, BytesN, Env,
 };
 
 use crate::storage;
@@ -28,6 +28,12 @@ impl IdentityVerifier {
     pub fn set_verified(e: Env, admin: Address, user: Address) {
         admin.require_auth();
         storage::write_identity_verified(&e, &user);
+    }
+
+    /// SEP-49 upgrade
+    pub fn upgrade(e: Env, admin: Address, wasm_hash: BytesN<32>) {
+        admin.require_auth();
+        e.deployer().update_current_contract_wasm(wasm_hash);
     }
 
     /// Admin: set recovery mapping (old -> new wallet).

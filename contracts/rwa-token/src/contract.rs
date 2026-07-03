@@ -1,6 +1,6 @@
 use soroban_sdk::{
     contract, contracterror, contractimpl, contracttype, contractevent, panic_with_error,
-    Address, Env, IntoVal, String, Symbol, Val, Vec,
+    Address, BytesN, Env, IntoVal, String, Symbol, Val, Vec,
 };
 
 use crate::storage;
@@ -629,6 +629,32 @@ impl RwaToken {
         Self::call_dividend_pending(&e, &dividend_addr, &investor)
     }
 
+    // ----- SEP-49 Upgrade -----
+
+    pub fn upgrade(e: Env, admin: Address, wasm_hash: BytesN<32>) {
+        admin.require_auth();
+        Self::require_admin(&e, &admin);
+        e.deployer().update_current_contract_wasm(wasm_hash);
+    }
+
+    // ----- RBAC -----
+
+    pub fn grant_role(e: Env, admin: Address, user: Address, role: Symbol) {
+        admin.require_auth();
+        Self::require_admin(&e, &admin);
+        storage::grant_role(&e, &user, &role);
+    }
+
+    pub fn revoke_role(e: Env, admin: Address, user: Address, role: Symbol) {
+        admin.require_auth();
+        Self::require_admin(&e, &admin);
+        storage::revoke_role(&e, &user, &role);
+    }
+
+    pub fn has_role(e: Env, user: Address, role: Symbol) -> bool {
+        storage::has_role(&e, &user, &role)
+    }
+
     // ----- Internal Helpers -----
 
     fn validate_transfer(e: &Env, from: &Address, to: &Address, amount: i128) {
@@ -718,9 +744,17 @@ impl RwaToken {
         e.invoke_contract::<()>(compliance, &Symbol::new(e, "destroyed"), args);
     }
 
-    fn require_admin(e: &Env, admin: &Address) {
+    fn require_admin(e: &Env, addr: &Address) {
         let stored_admin = storage::read_administrator(e);
-        if admin != &stored_admin {
+        let admin_role = Symbol::new(e, "ADMIN");
+        if addr != &stored_admin && !storage::has_role(e, addr, &admin_role) {
+            panic_with_error!(e, RwaTokenError::Unauthorized);
+        }
+    }
+
+    fn require_role(e: &Env, addr: &Address, role: &Symbol) {
+        let stored_admin = storage::read_administrator(e);
+        if addr != &stored_admin && !storage::has_role(e, addr, role) {
             panic_with_error!(e, RwaTokenError::Unauthorized);
         }
     }

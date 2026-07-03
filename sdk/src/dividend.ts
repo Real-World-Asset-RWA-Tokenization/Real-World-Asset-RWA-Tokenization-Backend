@@ -8,59 +8,53 @@ export class DividendClient {
   async depositDividend(admin: string, amount: string): Promise<void> {
     return this.invoke('deposit_dividend', [admin, amount]);
   }
-
   async snapshot(admin: string): Promise<void> {
     return this.invoke('snapshot', [admin]);
   }
-
   async distribute(admin: string): Promise<void> {
     return this.invoke('distribute', [admin]);
   }
-
   async claim(investor: string): Promise<string> {
     return this.invoke('claim', [investor]);
   }
-
   async pendingDividend(investor: string): Promise<string> {
-    return this.invoke('pending_dividend', [investor]);
+    return this.simulate('pending_dividend', [investor]);
   }
 
+  // Queries
   async totalDividendDeposited(): Promise<string> {
-    return this.invoke('total_dividend_deposited', []);
+    return this.simulate('total_dividend_deposited', []);
   }
-
   async totalDistributed(): Promise<string> {
-    return this.invoke('total_distributed', []);
+    return this.simulate('total_distributed', []);
   }
-
   async totalUndistributed(): Promise<string> {
-    return this.invoke('total_undistributed', []);
+    return this.simulate('total_undistributed', []);
   }
-
   async distPerShare(): Promise<string> {
-    return this.invoke('dist_per_share', []);
+    return this.simulate('dist_per_share', []);
   }
-
-  async totalShares(): Promise<string> {
-    return this.invoke('total_shares', []);
+  async totalSnapshot(): Promise<string> {
+    return this.simulate('total_snapshot', []);
   }
-
+  async snapshotCount(): Promise<number> {
+    return this.simulate('snapshot_count', []);
+  }
   async snapshotLedger(): Promise<number> {
-    return this.invoke('snapshot_ledger', []);
+    return this.simulate('snapshot_ledger', []);
   }
-
   async getAdmin(): Promise<string> {
-    return this.invoke('get_admin', []);
+    return this.simulate('get_admin', []);
   }
-
   async getRwaToken(): Promise<string> {
-    return this.invoke('get_rwa_token', []);
+    return this.simulate('get_rwa_token', []);
   }
 
-  private async invoke(method: string, args: any[]): Promise<any> {
-    console.warn(
-      `[DividendClient] Simulating ${method} call on ${this.contractId}`
-    );
+  private async simulate(method: string, args: any[]): Promise<any> {
+    console.warn(`[DividendClient] Simulating ${method} on ${this.contractId}`);
     return null;
+  }
+  private async invoke(method: string, args: any[]): Promise<void> {
+    console.warn(`[DividendClient] Invoking ${method} on ${this.contractId}`);
   }
 }

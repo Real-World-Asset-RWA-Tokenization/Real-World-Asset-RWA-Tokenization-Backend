@@ -2,6 +2,7 @@ import { RwaTokenClient } from './rwa-token';
 import { ComplianceClient } from './compliance';
 import { InvestorRegistryClient } from './investor-registry';
 import { DividendClient } from './dividend';
+import { IdentityVerifierClient } from './identity-verifier';
 
 export interface RwaSdkConfig {
   rpcUrl: string;
@@ -32,6 +33,10 @@ export class RwaTokenizationSDK {
   createDividendClient(contractId: string): DividendClient {
     return new DividendClient(contractId, this.rpcUrl, this.networkPassphrase);
   }
+
+  createIdentityVerifierClient(contractId: string): IdentityVerifierClient {
+    return new IdentityVerifierClient(contractId, this.rpcUrl, this.networkPassphrase);
+  }
 }
 
 export {
@@ -39,6 +44,7 @@ export {
   ComplianceClient,
   InvestorRegistryClient,
   DividendClient,
+  IdentityVerifierClient,
 };
 
 export * from './types';
