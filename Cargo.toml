@@ -1,0 +1,22 @@
+[workspace]
+resolver = "2"
+members = [
+    "contracts/rwa-token",
+    "contracts/compliance",
+    "contracts/investor-registry",
+    "contracts/dividend",
+    "cli",
+]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+description = "Real-World Asset Tokenization Framework on Stellar/Soroban"
+
+[profile.release]
+opt-level = "z"
+overflow-checks = true
+debug = 0
+strip = "symbols"
+lto = true
