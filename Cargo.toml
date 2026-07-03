@@ -5,6 +5,7 @@ members = [
     "contracts/compliance",
     "contracts/investor-registry",
     "contracts/dividend",
+    "contracts/identity-verifier",
     "cli",
 ]
 

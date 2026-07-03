@@ -1,5 +1,7 @@
 use soroban_sdk::xdr::ToXdr;
-use soroban_sdk::{symbol_short, Address, Bytes, BytesN, Env, String, Symbol, Vec};
+use soroban_sdk::{symbol_short, Address, Bytes, BytesN, Env, Map, String, Symbol, Vec};
+
+use crate::contract::ComplianceHook;
 
 pub const ADMIN: Symbol = symbol_short!("ADMIN");
 pub const PAUSED: Symbol = symbol_short!("PAUSED");
@@ -130,4 +132,63 @@ pub fn read_paused(e: &Env) -> bool {
 
 pub fn write_paused(e: &Env, paused: bool) {
     e.storage().instance().set(&PAUSED, &paused);
+}
+
+// ----- Module Management (SEP-0057) -----
+
+const MODULE_MAP: Symbol = symbol_short!("MODULES");
+
+fn read_module_map(e: &Env) -> Map<ComplianceHook, Vec<Address>> {
+    e.storage().instance().get(&MODULE_MAP).unwrap_or(Map::new(e))
+}
+
+fn write_module_map(e: &Env, map: &Map<ComplianceHook, Vec<Address>>) {
+    e.storage().instance().set(&MODULE_MAP, map);
+}
+
+pub fn add_module(e: &Env, hook: &ComplianceHook, module: &Address) {
+    let mut map = read_module_map(e);
+    let mut modules = map.get(hook.clone()).unwrap_or(Vec::new(e));
+    // Check if already registered
+    for i in 0..modules.len() {
+        if modules.get(i).unwrap() == *module {
+            return;
+        }
+    }
+    modules.push_back(module.clone());
+    map.set(hook.clone(), modules);
+    write_module_map(e, &map);
+}
+
+pub fn remove_module(e: &Env, hook: &ComplianceHook, module: &Address) {
+    let mut map = read_module_map(e);
+    let modules = map.get(hook.clone()).unwrap_or(Vec::new(e));
+    let mut new_modules: Vec<Address> = Vec::new(e);
+    for i in 0..modules.len() {
+        let m = modules.get(i).unwrap();
+        if m != *module {
+            new_modules.push_back(m);
+        }
+    }
+    if new_modules.len() == 0 {
+        map.remove(hook.clone());
+    } else {
+        map.set(hook.clone(), new_modules);
+    }
+    write_module_map(e, &map);
+}
+
+pub fn read_modules(e: &Env, hook: &ComplianceHook) -> Vec<Address> {
+    let map = read_module_map(e);
+    map.get(hook.clone()).unwrap_or(Vec::new(e))
+}
+
+pub fn has_module(e: &Env, hook: &ComplianceHook, module: &Address) -> bool {
+    let modules = read_modules(e, hook);
+    for i in 0..modules.len() {
+        if modules.get(i).unwrap() == *module {
+            return true;
+        }
+    }
+    false
 }

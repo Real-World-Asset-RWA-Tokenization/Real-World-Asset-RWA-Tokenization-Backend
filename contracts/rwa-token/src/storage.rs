@@ -4,6 +4,7 @@ use soroban_sdk::{symbol_short, Address, Bytes, BytesN, Env, String, Symbol, Vec
 const ADMIN: Symbol = symbol_short!("ADMIN");
 const COMPLIANCE: Symbol = symbol_short!("COMPLNC");
 const DIVIDEND: Symbol = symbol_short!("DIVIDND");
+const ID_VERIFIER: Symbol = symbol_short!("IDVERIF");
 const PAUSED: Symbol = symbol_short!("PAUSED");
 const TOTAL_SUPPLY: Symbol = symbol_short!("TOTSUPPL");
 const NAME: Symbol = symbol_short!("NAME");
@@ -14,6 +15,8 @@ const JURISDICTION: Symbol = symbol_short!("JURISDC");
 const ASSET_CLASS: Symbol = symbol_short!("ASSCLASS");
 const METADATA_URI: Symbol = symbol_short!("METADURI");
 const HOLDER_COUNT: Symbol = symbol_short!("HOLDCNT");
+const ONCHAIN_ID: Symbol = symbol_short!("ONCHNID");
+const VERSION_KEY: Symbol = symbol_short!("VERSION");
 
 fn domain_hash(e: &Env, domain: &[u8], addr: &Address) -> BytesN<32> {
     let addr_bytes = addr.to_xdr(e);
@@ -42,6 +45,14 @@ pub fn read_compliance(e: &Env) -> Option<Address> {
 
 pub fn write_compliance(e: &Env, id: &Address) {
     e.storage().instance().set(&COMPLIANCE, id);
+}
+
+pub fn read_identity_verifier(e: &Env) -> Option<Address> {
+    e.storage().instance().get(&ID_VERIFIER)
+}
+
+pub fn write_identity_verifier(e: &Env, id: &Address) {
+    e.storage().instance().set(&ID_VERIFIER, id);
 }
 
 pub fn read_dividend(e: &Env) -> Option<Address> {
@@ -161,6 +172,65 @@ pub fn read_metadata_uri(e: &Env) -> Option<String> {
 
 pub fn write_metadata_uri(e: &Env, uri: &String) {
     e.storage().instance().set(&METADATA_URI, uri);
+}
+
+pub fn read_onchain_id(e: &Env) -> Option<Address> {
+    e.storage().instance().get(&ONCHAIN_ID)
+}
+
+pub fn write_onchain_id(e: &Env, id: &Address) {
+    e.storage().instance().set(&ONCHAIN_ID, id);
+}
+
+pub fn read_version(e: &Env) -> String {
+    e.storage().instance().get(&VERSION_KEY).unwrap_or(String::from_str(e, "0.3.0"))
+}
+
+pub fn write_version(e: &Env, v: &String) {
+    e.storage().instance().set(&VERSION_KEY, v);
+}
+
+// ----- Freezing (SEP-0057 / T-REX) -----
+
+pub fn is_address_frozen(e: &Env, addr: &Address) -> bool {
+    let key = domain_hash(e, b"rwa_frozen", addr);
+    e.storage().persistent().get(&key).unwrap_or(false)
+}
+
+pub fn set_address_frozen(e: &Env, addr: &Address, frozen: bool) {
+    let key = domain_hash(e, b"rwa_frozen", addr);
+    if frozen {
+        e.storage().persistent().set(&key, &true);
+        e.storage().persistent().extend_ttl(&key, 1000, 5000);
+    } else {
+        e.storage().persistent().remove(&key);
+    }
+}
+
+pub fn read_frozen_tokens(e: &Env, addr: &Address) -> i128 {
+    let key = domain_hash(e, b"rwa_frozen_amt", addr);
+    e.storage().persistent().get(&key).unwrap_or(0)
+}
+
+pub fn write_frozen_tokens(e: &Env, addr: &Address, amount: i128) {
+    let key = domain_hash(e, b"rwa_frozen_amt", addr);
+    if amount == 0 {
+        e.storage().persistent().remove(&key);
+    } else {
+        e.storage().persistent().set(&key, &amount);
+        e.storage().persistent().extend_ttl(&key, 1000, 5000);
+    }
+}
+
+pub fn freeze_partial_tokens(e: &Env, addr: &Address, amount: i128) {
+    let current = read_frozen_tokens(e, addr);
+    write_frozen_tokens(e, addr, current + amount);
+}
+
+pub fn unfreeze_partial_tokens(e: &Env, addr: &Address, amount: i128) {
+    let current = read_frozen_tokens(e, addr);
+    let new = if amount >= current { 0 } else { current - amount };
+    write_frozen_tokens(e, addr, new);
 }
 
 // ----- Holder Tracking -----

@@ -1,9 +1,33 @@
 use soroban_sdk::{
-    contract, contracterror, contractimpl, panic_with_error,
-    Address, Env, String, Vec,
+    contract, contracterror, contractimpl, contracttype, panic_with_error,
+    Address, Env, IntoVal, String, Symbol, Val, Vec,
 };
 
 use crate::storage;
+
+#[contracttype]
+#[derive(Clone, Debug, PartialEq)]
+pub struct AccountSnapshot {
+    pub address: Address,
+    pub balance: i128,
+    pub frozen: i128,
+}
+
+#[contracttype]
+#[derive(Clone, Debug, PartialEq)]
+pub enum TransferKind {
+    Standard,
+    Delegated(Address),
+    Forced,
+}
+
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq, PartialOrd, Ord)]
+pub enum ComplianceHook {
+    Transferred,
+    Created,
+    Destroyed,
+}
 
 #[contracterror]
 #[derive(Debug, PartialEq)]
@@ -237,6 +261,156 @@ impl Compliance {
 
     pub fn is_paused(e: Env) -> bool {
         storage::read_paused(&e)
+    }
+
+    // ----- T-REX Hook Module Management (SEP-0057) -----
+
+    pub fn add_module_to(e: Env, hook: ComplianceHook, module: Address, operator: Address) {
+        operator.require_auth();
+        Self::require_admin(&e, &operator);
+        storage::add_module(&e, &hook, &module);
+    }
+
+    pub fn remove_module_from(e: Env, hook: ComplianceHook, module: Address, operator: Address) {
+        operator.require_auth();
+        Self::require_admin(&e, &operator);
+        storage::remove_module(&e, &hook, &module);
+    }
+
+    pub fn get_modules_for_hook(e: Env, hook: ComplianceHook) -> Vec<Address> {
+        storage::read_modules(&e, &hook)
+    }
+
+    pub fn is_module_registered(e: Env, hook: ComplianceHook, module: Address) -> bool {
+        storage::has_module(&e, &hook, &module)
+    }
+
+    // ----- T-REX Operation Hooks (SEP-0057) -----
+    // Called by the RWA token after balance changes are applied.
+    // Panic to reject the operation (reverting the whole transaction).
+
+    pub fn transferred(
+        e: Env,
+        from: AccountSnapshot,
+        to: AccountSnapshot,
+        amount: i128,
+        kind: TransferKind,
+        token: Address,
+    ) {
+        // Require that the caller is the token contract itself
+        token.require_auth();
+
+        if storage::read_paused(&e) {
+            panic_with_error!(&e, ComplianceError::ContractPaused);
+        }
+
+        // Check blacklist
+        if storage::is_blacklisted(&e, &from.address) || storage::is_blacklisted(&e, &to.address) {
+            panic_with_error!(&e, ComplianceError::Blacklisted);
+        }
+
+        // Check KYC (skip for Forced transfers — court orders, recovery)
+        if kind != TransferKind::Forced {
+            let from_kyc = storage::read_kyc_status(&e, &from.address);
+            let to_kyc = storage::read_kyc_status(&e, &to.address);
+            if from_kyc < 2 {
+                panic_with_error!(&e, ComplianceError::KycNotApproved);
+            }
+            if to_kyc < 2 {
+                panic_with_error!(&e, ComplianceError::KycNotApproved);
+            }
+        }
+
+        // Check transfer limit
+        let limit = storage::read_transfer_limit(&e, &from.address);
+        let effective_limit = if limit == 0 {
+            storage::read_default_limit(&e)
+        } else {
+            limit
+        };
+        if effective_limit > 0 && amount > effective_limit {
+            panic_with_error!(&e, ComplianceError::TransferLimitExceeded);
+        }
+
+        // Check jurisdiction
+        let allowed = storage::read_allowed_jurisdictions(&e);
+        if allowed.len() > 0 {
+            let from_jur = storage::read_investor_jurisdiction(&e, &from.address);
+            let to_jur = storage::read_investor_jurisdiction(&e, &to.address);
+            if let Some(ref j) = from_jur {
+                if !allowed.contains(j) {
+                    panic_with_error!(&e, ComplianceError::JurisdictionNotAllowed);
+                }
+            }
+            if let Some(ref j) = to_jur {
+                if !allowed.contains(j) {
+                    panic_with_error!(&e, ComplianceError::JurisdictionNotAllowed);
+                }
+            }
+        }
+
+        // Forward to registered modules
+        let modules = storage::read_modules(&e, &ComplianceHook::Transferred);
+        for i in 0..modules.len() {
+            let module = modules.get(i).unwrap();
+            let args: Vec<Val> = Vec::from_array(&e, [
+                from.clone().into_val(&e),
+                to.clone().into_val(&e),
+                amount.into_val(&e),
+                kind.clone().into_val(&e),
+                token.clone().into_val(&e),
+            ]);
+            e.invoke_contract::<()>(&module, &Symbol::new(&e, "transferred"), args);
+        }
+    }
+
+    pub fn created(
+        e: Env,
+        to: AccountSnapshot,
+        amount: i128,
+        token: Address,
+    ) {
+        token.require_auth();
+
+        if storage::is_blacklisted(&e, &to.address) {
+            panic_with_error!(&e, ComplianceError::Blacklisted);
+        }
+
+        let kyc = storage::read_kyc_status(&e, &to.address);
+        if kyc < 2 {
+            panic_with_error!(&e, ComplianceError::KycNotApproved);
+        }
+
+        let modules = storage::read_modules(&e, &ComplianceHook::Created);
+        for i in 0..modules.len() {
+            let module = modules.get(i).unwrap();
+            let args: Vec<Val> = Vec::from_array(&e, [
+                to.clone().into_val(&e),
+                amount.into_val(&e),
+                token.clone().into_val(&e),
+            ]);
+            e.invoke_contract::<()>(&module, &Symbol::new(&e, "created"), args);
+        }
+    }
+
+    pub fn destroyed(
+        e: Env,
+        from: AccountSnapshot,
+        amount: i128,
+        token: Address,
+    ) {
+        token.require_auth();
+
+        let modules = storage::read_modules(&e, &ComplianceHook::Destroyed);
+        for i in 0..modules.len() {
+            let module = modules.get(i).unwrap();
+            let args: Vec<Val> = Vec::from_array(&e, [
+                from.clone().into_val(&e),
+                amount.into_val(&e),
+                token.clone().into_val(&e),
+            ]);
+            e.invoke_contract::<()>(&module, &Symbol::new(&e, "destroyed"), args);
+        }
     }
 
     // ----- Admin -----

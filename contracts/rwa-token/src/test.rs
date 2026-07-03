@@ -29,9 +29,7 @@ fn create_token<'a>(
         &String::from_str(e, asset_type),
         &String::from_str(e, jurisdiction),
         &String::from_str(e, asset_class),
-        &None,
-        &None,
-        &None,
+        &None, &None, &None, &None, &None,
     );
     client
 }
@@ -64,7 +62,7 @@ fn test_mint_and_balance() {
     let investor = Address::generate(&e);
     let client = create_token(&e, &admin, "Test", "TST", 7, "test", "US", "test");
 
-    client.mint(&admin, &investor, &1000);
+    client.mint(&investor, &1000, &admin);
     assert_eq!(client.balance(&investor), 1000);
     assert_eq!(client.total_supply(), 1000);
 }
@@ -79,7 +77,7 @@ fn test_transfer() {
     let bob = Address::generate(&e);
     let client = create_token(&e, &admin, "Test", "TST", 7, "test", "US", "test");
 
-    client.mint(&admin, &alice, &1000);
+    client.mint(&alice, &1000, &admin);
     client.transfer(&alice, &bob, &300);
 
     assert_eq!(client.balance(&alice), 700);
@@ -98,7 +96,7 @@ fn test_transfer_from() {
     let charlie = Address::generate(&e);
     let client = create_token(&e, &admin, "Test", "TST", 7, "test", "US", "test");
 
-    client.mint(&admin, &alice, &1000);
+    client.mint(&alice, &1000, &admin);
     client.approve(&alice, &charlie, &500, &200);
     assert_eq!(client.allowance(&alice, &charlie), 500);
 
@@ -117,8 +115,8 @@ fn test_burn() {
     let investor = Address::generate(&e);
     let client = create_token(&e, &admin, "Test", "TST", 7, "test", "US", "test");
 
-    client.mint(&admin, &investor, &1000);
-    client.burn(&admin, &investor, &400);
+    client.mint(&investor, &1000, &admin);
+    client.burn(&investor, &400, &admin);
 
     assert_eq!(client.balance(&investor), 600);
     assert_eq!(client.total_supply(), 600);
@@ -133,8 +131,8 @@ fn test_pause() {
     let alice = Address::generate(&e);
     let client = create_token(&e, &admin, "Test", "TST", 7, "test", "US", "test");
 
-    client.mint(&admin, &alice, &1000);
-    client.set_paused(&admin, &true);
+    client.mint(&alice, &1000, &admin);
+    client.pause(&admin);
 
     assert!(client.is_paused_func());
 }
@@ -150,8 +148,8 @@ fn test_transfer_when_paused() {
     let bob = Address::generate(&e);
     let client = create_token(&e, &admin, "Test", "TST", 7, "test", "US", "test");
 
-    client.mint(&admin, &alice, &1000);
-    client.set_paused(&admin, &true);
+    client.mint(&alice, &1000, &admin);
+    client.pause(&admin);
     client.transfer(&alice, &bob, &100);
 }
 
@@ -166,7 +164,7 @@ fn test_unauthorized_mint() {
     let investor = Address::generate(&e);
     let client = create_token(&e, &admin, "Test", "TST", 7, "test", "US", "test");
 
-    client.mint(&attacker, &investor, &1000);
+    client.mint(&investor, &1000, &attacker);
 }
 
 #[test]
@@ -204,7 +202,7 @@ fn test_investor_queries() {
     let investor = Address::generate(&e);
     let client = create_token(&e, &admin, "Test", "TST", 7, "test", "US", "test");
 
-    client.mint(&admin, &investor, &500);
+    client.mint(&investor, &500, &admin);
     assert_eq!(client.total_supply(), 500);
     assert_eq!(client.balance(&investor), 500);
 }
@@ -291,7 +289,7 @@ fn fuzz_random_ops() {
     for i in 0..addr_list.len() {
         let addr = addr_list.get(i).unwrap();
         let amount: i128 = ((i + 1) as i128) * 100_000;
-        client.mint(&admin, &addr, &amount);
+        client.mint(&addr, &amount, &admin);
         invariant_check(&e, &client, &addr_list);
     }
 
@@ -326,7 +324,7 @@ fn fuzz_random_ops() {
         let bal = client.balance(&addr);
         if bal > 0 {
             let burn_amt = if bal > 1 { bal / 3 } else { bal };
-            client.burn(&admin, &addr, &burn_amt);
+            client.burn(&addr, &burn_amt, &admin);
             invariant_check(&e, &client, &addr_list);
         }
     }
@@ -367,17 +365,17 @@ fn fuzz_holder_edge_cases() {
     let client = create_token(&e, &admin, "Edge", "EDG", 7, "test", "US", "test");
 
     // Mint to self
-    client.mint(&admin, &admin, &500);
+    client.mint(&admin, &500, &admin);
     assert_eq!(client.holder_count(), 1);
     assert_eq!(client.balance(&admin), 500);
 
     // Burn all from self -> should remove from holder list
-    client.burn(&admin, &admin, &500);
+    client.burn(&admin, &500, &admin);
     assert_eq!(client.holder_count(), 0);
     assert_eq!(client.total_supply(), 0);
 
     // Re-mint to self -> should re-add to holder list
-    client.mint(&admin, &admin, &100);
+    client.mint(&admin, &100, &admin);
     assert_eq!(client.holder_count(), 1);
 
     // Transfer full balance to new address
@@ -403,7 +401,7 @@ fn fuzz_multi_transfer_roundtrip() {
     let client = create_token(&e, &admin, "RT", "RT", 7, "test", "US", "test");
 
     // Round-trip: alice -> bob -> alice
-    client.mint(&admin, &alice, &1000);
+    client.mint(&alice, &1000, &admin);
     assert_eq!(client.holder_count(), 1);
 
     client.transfer(&alice, &bob, &1000);
