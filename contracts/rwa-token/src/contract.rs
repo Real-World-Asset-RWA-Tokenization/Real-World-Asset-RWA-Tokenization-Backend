@@ -752,13 +752,6 @@ impl RwaToken {
         }
     }
 
-    fn require_role(e: &Env, addr: &Address, role: &Symbol) {
-        let stored_admin = storage::read_administrator(e);
-        if addr != &stored_admin && !storage::has_role(e, addr, role) {
-            panic_with_error!(e, RwaTokenError::Unauthorized);
-        }
-    }
-
     fn call_dividend_claim(e: &Env, contract: &Address, investor: &Address) -> i128 {
         let symbol = Symbol::new(e, "claim");
         let args: Vec<Val> = Vec::from_array(e, [investor.to_val()]);

@@ -5,15 +5,10 @@ edition.workspace = true
 license.workspace = true
 
 [lib]
-crate-type = ["cdylib"]
-
-[features]
-testutils = []
+crate-type = ["cdylib", "lib"]
 
 [dependencies]
-soroban-sdk = "27.0.0-rc.1"
+soroban-sdk = "27.0.5"
 
 [dev-dependencies]
-soroban-sdk = { version = "27.0.0-rc.1", features = ["testutils"] }
-
-
+soroban-sdk = { version = "27.0.5", features = ["testutils"] }

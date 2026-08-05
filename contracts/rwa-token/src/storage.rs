@@ -183,11 +183,7 @@ pub fn write_onchain_id(e: &Env, id: &Address) {
 }
 
 pub fn read_version(e: &Env) -> String {
-    e.storage().instance().get(&VERSION_KEY).unwrap_or(String::from_str(e, "0.3.0"))
-}
-
-pub fn write_version(e: &Env, v: &String) {
-    e.storage().instance().set(&VERSION_KEY, v);
+    e.storage().instance().get(&VERSION_KEY).unwrap_or(String::from_str(e, "1.0.0"))
 }
 
 // ----- Freezing (SEP-0057 / T-REX) -----

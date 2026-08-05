@@ -17,14 +17,20 @@ jobs:
       - uses: actions-rust-lang/setup-rust-toolchain@v1
         with:
           toolchain: stable
-          target: wasm32-unknown-unknown
-      - name: Build
+          # Soroban SDK 27 requires wasm32v1-none (NOT wasm32-unknown-unknown on Rust 1.82+)
+          target: wasm32v1-none
+      - name: Build (host)
         run: cargo build --release
+      - name: Build contracts (WASM)
+        run: cargo build --release --target wasm32v1-none \
+          -p rwa-token -p compliance -p investor-registry -p dividend -p identity-verifier
       - name: Test
         run: cargo test
+      - name: Lint
+        run: cargo clippy --all-targets -- -D warnings
       - name: Check WASM sizes
         run: |
-          for f in target/wasm32-unknown-unknown/release/*.wasm; do
+          for f in target/wasm32v1-none/release/*.wasm; do
             size=$(stat --format=%s "$f")
             echo "$(basename $f): ${size} bytes"
           done

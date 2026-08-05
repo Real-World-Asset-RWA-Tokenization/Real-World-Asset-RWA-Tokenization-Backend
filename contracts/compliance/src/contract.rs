@@ -456,11 +456,4 @@ impl Compliance {
             panic_with_error!(e, ComplianceError::Unauthorized);
         }
     }
-
-    fn require_role(e: &Env, addr: &Address, role: &Symbol) {
-        let stored = storage::read_administrator(e);
-        if addr != &stored && !storage::has_role(e, addr, role) {
-            panic_with_error!(e, ComplianceError::Unauthorized);
-        }
-    }
 }
