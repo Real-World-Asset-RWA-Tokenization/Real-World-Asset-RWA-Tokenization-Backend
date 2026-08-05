@@ -135,7 +135,7 @@ pub fn execute(args: &InvestorArgs) {
             println!("    --investor {} \\", investor);
             println!("    --status {}", status);
 
-            if let Some(_) = provider_ref {
+            if provider_ref.is_some() {
                 println!("\n  ℹ️  Also update registry KYC reference:");
                 println!("  (use rwa-cli configure for registry updates)");
             }

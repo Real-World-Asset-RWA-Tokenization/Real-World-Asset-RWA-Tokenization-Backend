@@ -202,7 +202,7 @@ pub fn remove_module(e: &Env, hook: &ComplianceHook, module: &Address) {
             new_modules.push_back(m);
         }
     }
-    if new_modules.len() == 0 {
+    if new_modules.is_empty() {
         map.remove(hook.clone());
     } else {
         map.set(hook.clone(), new_modules);

@@ -240,7 +240,7 @@ fn invariant_check(e: &Env, client: &RwaTokenClient, addrs: &Vec<Address>) {
     // Verify pagination covers all holders
     if holder_count > 0 {
         let page_size: u32 = 10;
-        let pages = (holder_count + page_size - 1) / page_size;
+        let pages = holder_count.div_ceil(page_size);
         let mut holders_seen: Vec<Address> = Vec::new(e);
         for page in 0..pages {
             let page_holders = client.holders(&page, &page_size);
@@ -249,7 +249,7 @@ fn invariant_check(e: &Env, client: &RwaTokenClient, addrs: &Vec<Address>) {
             }
         }
         assert_eq!(
-            holders_seen.len() as u32,
+            holders_seen.len(),
             holder_count,
             "invariant: pagination must return all {} holders, got {}",
             holder_count,

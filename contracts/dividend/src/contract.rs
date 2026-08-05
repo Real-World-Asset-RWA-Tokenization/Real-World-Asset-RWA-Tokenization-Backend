@@ -73,7 +73,7 @@ impl Dividend {
 
         // Iterate over holders in batches and record their balances
         let page_size: u32 = 100;
-        let mut pages = (holder_count + page_size - 1) / page_size;
+        let mut pages = holder_count.div_ceil(page_size);
         if pages == 0 {
             pages = 1;
         }
@@ -82,7 +82,7 @@ impl Dividend {
             let holders: Vec<Address> = e.invoke_contract(
                 &rwa_token,
                 &Symbol::new(&e, "holders"),
-                Vec::from_array(&e, [Val::from(page as u32), Val::from(page_size as u32)]),
+                Vec::from_array(&e, [Val::from(page), Val::from(page_size)]),
             );
 
             for i in 0..holders.len() {
@@ -126,7 +126,7 @@ impl Dividend {
         }
 
         // DPS = available / total_snapshot_shares, in 1e7 fixed-point (matching 7-decimal tokens)
-        let dist_per_share = (available * 1_000_0000) / total_snapshot;
+        let dist_per_share = (available * 10_000_000) / total_snapshot;
         let current_dps = storage::read_dist_per_share(&e);
         storage::write_dist_per_share(&e, current_dps + dist_per_share);
         storage::write_total_distributed(&e, total_dividend);

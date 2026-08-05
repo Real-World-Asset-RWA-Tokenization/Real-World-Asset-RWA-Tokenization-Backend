@@ -120,7 +120,7 @@ pub fn read_pending_dividend(e: &Env, addr: &Address) -> i128 {
         return 0;
     }
 
-    let total_owed = (snapshot_balance * dist_per_share) / 1_000_0000;
+    let total_owed = (snapshot_balance * dist_per_share) / 10_000_000;
     let pending = total_owed - claimed;
     if pending < 0 { 0 } else { pending }
 }

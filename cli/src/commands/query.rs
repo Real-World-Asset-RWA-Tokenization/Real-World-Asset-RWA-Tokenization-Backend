@@ -17,6 +17,7 @@ pub struct QueryArgs {
 }
 
 #[derive(Subcommand)]
+#[allow(clippy::enum_variant_names)]
 pub enum QueryAction {
     /// Query token metadata
     TokenInfo {

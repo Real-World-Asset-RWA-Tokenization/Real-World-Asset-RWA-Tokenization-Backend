@@ -234,7 +234,7 @@ impl Compliance {
         }
 
         let allowed_jurisdictions = storage::read_allowed_jurisdictions(&e);
-        if allowed_jurisdictions.len() > 0 {
+        if !allowed_jurisdictions.is_empty() {
             let from_jurisdiction = storage::read_investor_jurisdiction(&e, &from);
             let to_jurisdiction = storage::read_investor_jurisdiction(&e, &to);
 
@@ -334,7 +334,7 @@ impl Compliance {
 
         // Check jurisdiction
         let allowed = storage::read_allowed_jurisdictions(&e);
-        if allowed.len() > 0 {
+        if !allowed.is_empty() {
             let from_jur = storage::read_investor_jurisdiction(&e, &from.address);
             let to_jur = storage::read_investor_jurisdiction(&e, &to.address);
             if let Some(ref j) = from_jur {

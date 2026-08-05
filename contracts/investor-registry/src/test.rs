@@ -1,10 +1,7 @@
 #![cfg(test)]
 
 use soroban_sdk::testutils::Address as _;
-use soroban_sdk::{
-    testutils::Ledger,
-    vec, Address, Env, String, Vec,
-};
+use soroban_sdk::{testutils::Ledger, Address, Env, String, Vec};
 
 use crate::contract::{InvestorRegistry, InvestorRegistryClient};
 
@@ -59,7 +56,7 @@ fn test_register_investor() {
 
     let info = client.get_investor(&investor).unwrap();
     assert_eq!(info.jurisdiction, String::from_str(&e, "US"));
-    assert_eq!(info.accredited, true);
+    assert!(info.accredited);
     assert_eq!(info.kyc_status, 0);
     assert_eq!(info.registered_at, 1000);
 }

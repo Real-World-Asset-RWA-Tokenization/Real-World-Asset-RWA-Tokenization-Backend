@@ -22,8 +22,9 @@ jobs:
       - name: Build (host)
         run: cargo build --release
       - name: Build contracts (WASM)
-        run: cargo build --release --target wasm32v1-none \
-          -p rwa-token -p compliance -p investor-registry -p dividend -p identity-verifier
+        run: |
+          cargo build --release --target wasm32v1-none \
+            -p rwa-token -p compliance -p investor-registry -p dividend -p identity-verifier
       - name: Test
         run: cargo test
       - name: Lint
