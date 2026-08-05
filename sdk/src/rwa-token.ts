@@ -66,11 +66,18 @@ export class RwaTokenClient {
   async setCompliance(compliance: string, operator: string): Promise<void> {
     return this.invoke('set_compliance', [compliance, operator]);
   }
-  async getCompliance(): Promise<string> { return this.simulate('compliance', []); }
+  /** Returns the compliance contract address, or null if not configured. */
+  async getCompliance(): Promise<string | null> {
+    return this.simulate('get_compliance', []);
+  }
   async setIdentityVerifier(identityVerifier: string, operator: string): Promise<void> {
     return this.invoke('set_identity_verifier', [identityVerifier, operator]);
   }
-  async getIdentityVerifier(): Promise<string> { return this.simulate('identity_verifier', []); }
+  /** Returns the identity verifier contract address, or null if not configured. */
+  async getIdentityVerifier(): Promise<string | null> {
+    return this.simulate('get_identity_verifier', []);
+  }
+  /** @deprecated Use {@link getIdentityVerifier} instead. */
   async getIdentityVerifierOpt(): Promise<string | null> {
     return this.simulate('get_identity_verifier', []);
   }
@@ -87,6 +94,7 @@ export class RwaTokenClient {
   async getAssetClass(): Promise<string | null> { return this.simulate('get_asset_class', []); }
   async getMetadataUri(): Promise<string | null> { return this.simulate('get_metadata_uri', []); }
   async getDividend(): Promise<string | null> { return this.simulate('get_dividend', []); }
+  /** @deprecated Use {@link getCompliance} instead. */
   async getComplianceOpt(): Promise<string | null> { return this.simulate('get_compliance', []); }
 
   async setDividend(admin: string, dividend: string): Promise<void> {
@@ -133,12 +141,13 @@ export class RwaTokenClient {
     return this.simulate('pending_dividend_func', [investor]);
   }
 
-  private async simulate(method: string, args: any[]): Promise<any> {
+  private async simulate(method: string, _args: any[]): Promise<any> {
     console.warn(`[RwaTokenClient] Simulating ${method} on ${this.contractId}`);
     return null;
   }
 
-  private async invoke(method: string, args: any[]): Promise<void> {
+  private async invoke(method: string, _args: any[]): Promise<any> {
     console.warn(`[RwaTokenClient] Invoking ${method} on ${this.contractId}`);
+    return null;
   }
 }

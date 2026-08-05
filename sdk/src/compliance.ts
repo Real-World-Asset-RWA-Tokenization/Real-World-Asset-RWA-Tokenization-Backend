@@ -112,11 +112,12 @@ export class ComplianceClient {
     return this.simulate('has_role_func', [user, role]);
   }
 
-  private async simulate(method: string, args: any[]): Promise<any> {
+  private async simulate(method: string, _args: any[]): Promise<any> {
     console.warn(`[ComplianceClient] Simulating ${method} on ${this.contractId}`);
     return null;
   }
-  private async invoke(method: string, args: any[]): Promise<void> {
+  private async invoke(method: string, _args: any[]): Promise<any> {
     console.warn(`[ComplianceClient] Invoking ${method} on ${this.contractId}`);
+    return null;
   }
 }

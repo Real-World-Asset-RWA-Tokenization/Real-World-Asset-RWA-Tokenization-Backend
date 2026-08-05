@@ -138,6 +138,19 @@ fn test_pause() {
 }
 
 #[test]
+fn test_set_version() {
+    let e = Env::default();
+    e.mock_all_auths();
+
+    let admin = Address::generate(&e);
+    let client = create_token(&e, &admin, "Test", "TST", 7, "test", "US", "test");
+
+    assert_eq!(client.version(), String::from_str(&e, "1.0.0"));
+    client.set_version(&admin, &String::from_str(&e, "2.0.0"));
+    assert_eq!(client.version(), String::from_str(&e, "2.0.0"));
+}
+
+#[test]
 #[should_panic(expected = "Error(Contract, #6)")]
 fn test_transfer_when_paused() {
     let e = Env::default();

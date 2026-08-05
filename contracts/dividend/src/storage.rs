@@ -31,6 +31,10 @@ pub fn write_administrator(e: &Env, id: &Address) {
     e.storage().instance().set(&ADMIN, id);
 }
 
+pub fn has_rwa_token(e: &Env) -> bool {
+    e.storage().instance().has(&RWA_TOKEN)
+}
+
 pub fn read_rwa_token(e: &Env) -> Address {
     e.storage().instance().get(&RWA_TOKEN).unwrap()
 }

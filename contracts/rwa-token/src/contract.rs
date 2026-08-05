@@ -497,6 +497,12 @@ impl RwaToken {
         storage::write_onchain_id(&e, &id);
     }
 
+    pub fn set_version(e: Env, admin: Address, new_version: String) {
+        admin.require_auth();
+        Self::require_admin(&e, &admin);
+        storage::write_version(&e, &new_version);
+    }
+
     // ----- Compliance & Identity (SEP-0057) -----
 
     pub fn set_compliance(e: Env, compliance: Address, operator: Address) {

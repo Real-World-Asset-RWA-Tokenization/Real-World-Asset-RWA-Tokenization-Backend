@@ -50,11 +50,12 @@ export class DividendClient {
     return this.simulate('get_rwa_token', []);
   }
 
-  private async simulate(method: string, args: any[]): Promise<any> {
+  private async simulate(method: string, _args: any[]): Promise<any> {
     console.warn(`[DividendClient] Simulating ${method} on ${this.contractId}`);
     return null;
   }
-  private async invoke(method: string, args: any[]): Promise<void> {
+  private async invoke(method: string, _args: any[]): Promise<any> {
     console.warn(`[DividendClient] Invoking ${method} on ${this.contractId}`);
+    return null;
   }
 }

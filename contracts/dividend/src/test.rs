@@ -88,3 +88,17 @@ fn test_queries() {
     assert_eq!(client.dist_per_share(), 0);
     assert_eq!(client.snapshot_ledger(), 0);
 }
+
+#[test]
+#[should_panic(expected = "Error(Contract, #7)")]
+fn test_deposit_without_token_configured() {
+    let e = create_env();
+    let admin = Address::generate(&e);
+
+    // Register the dividend contract but never initialize it
+    // (no RWA token configured), then try to deposit.
+    let contract_id = e.register(Dividend, ());
+    let client = DividendClient::new(&e, &contract_id);
+
+    client.deposit_dividend(&admin, &5000);
+}

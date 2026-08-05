@@ -59,28 +59,28 @@ pub fn execute(args: &DeployArgs) {
         println!("\n📋 Deployment Steps:");
         println!("  1. Deploy Compliance Contract");
         println!("     soroban contract deploy \\");
-        println!("       --wasm target/wasm32-unknown-unknown/release/compliance.wasm \\");
+        println!("       --wasm target/wasm32v1-none/release/compliance.wasm \\");
         println!("       --source {} \\", args.admin);
         println!("       --rpc-url {} \\", args.rpc_url);
         println!("       --network-passphrase \"{}\"", args.network_passphrase);
 
         println!("\n  2. Deploy Investor Registry Contract");
         println!("     soroban contract deploy \\");
-        println!("       --wasm target/wasm32-unknown-unknown/release/investor_registry.wasm \\");
+        println!("       --wasm target/wasm32v1-none/release/investor_registry.wasm \\");
         println!("       --source {} \\", args.admin);
         println!("       --rpc-url {} \\", args.rpc_url);
         println!("       --network-passphrase \"{}\"", args.network_passphrase);
 
         println!("\n  3. Deploy Dividend Distribution Contract");
         println!("     soroban contract deploy \\");
-        println!("       --wasm target/wasm32-unknown-unknown/release/dividend.wasm \\");
+        println!("       --wasm target/wasm32v1-none/release/dividend.wasm \\");
         println!("       --source {} \\", args.admin);
         println!("       --rpc-url {} \\", args.rpc_url);
         println!("       --network-passphrase \"{}\"", args.network_passphrase);
 
         println!("\n  4. Deploy RWA Token Contract");
         println!("     soroban contract deploy \\");
-        println!("       --wasm target/wasm32-unknown-unknown/release/rwa_token.wasm \\");
+        println!("       --wasm target/wasm32v1-none/release/rwa_token.wasm \\");
         println!("       --source {} \\", args.admin);
         println!("       --rpc-url {} \\", args.rpc_url);
         println!("       --network-passphrase \"{}\"", args.network_passphrase);

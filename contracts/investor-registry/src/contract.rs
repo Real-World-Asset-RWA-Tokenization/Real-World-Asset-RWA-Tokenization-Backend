@@ -23,6 +23,7 @@ pub enum RegistryError {
     Unauthorized = 2,
     AlreadyRegistered = 3,
     NotRegistered = 4,
+    InvalidKycStatus = 5,
 }
 
 #[contract]
@@ -80,6 +81,9 @@ impl InvestorRegistry {
     ) {
         admin.require_auth();
         Self::require_admin(&e, &admin);
+        if kyc_status > 3 {
+            panic_with_error!(&e, RegistryError::InvalidKycStatus);
+        }
 
         let mut info = Self::require_investor(&e, &investor);
         info.kyc_status = kyc_status;

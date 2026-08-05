@@ -37,6 +37,7 @@ impl Dividend {
 
     pub fn deposit_dividend(e: Env, admin: Address, amount: i128) {
         admin.require_auth();
+        Self::require_token_configured(&e);
         Self::require_admin(&e, &admin);
 
         if amount <= 0 {
@@ -52,6 +53,7 @@ impl Dividend {
 
     pub fn snapshot(e: Env, admin: Address) -> u32 {
         admin.require_auth();
+        Self::require_token_configured(&e);
         Self::require_admin(&e, &admin);
 
         let rwa_token = storage::read_rwa_token(&e);
@@ -110,6 +112,7 @@ impl Dividend {
 
     pub fn distribute(e: Env, admin: Address) {
         admin.require_auth();
+        Self::require_token_configured(&e);
         Self::require_admin(&e, &admin);
 
         let total_snapshot = storage::read_total_snapshot(&e);
@@ -204,6 +207,12 @@ impl Dividend {
         let stored = storage::read_administrator(e);
         if admin != &stored {
             panic_with_error!(e, DividendError::Unauthorized);
+        }
+    }
+
+    fn require_token_configured(e: &Env) {
+        if !storage::has_rwa_token(e) {
+            panic_with_error!(e, DividendError::NoTokenConfigured);
         }
     }
 }

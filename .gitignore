@@ -1,6 +1,10 @@
 # Rust build artifacts
 /target
 
+# Node / SDK
+node_modules/
+*.tsbuildinfo
+
 # Editor files
 .idea/
 .vscode/

@@ -91,7 +91,7 @@ cargo run -p rwa-cli -- deploy \
   --asset-class government
 
 # Or use soroban-cli directly
-soroban contract deploy --wasm contracts/rwa-token/target/wasm32-unknown-unknown/release/rwa_token.wasm
+soroban contract deploy --wasm target/wasm32v1-none/release/rwa_token.wasm
 ```
 
 ### 2. Configure Compliance

@@ -48,6 +48,36 @@ fn test_kyc_management() {
 }
 
 #[test]
+#[should_panic(expected = "Error(Contract, #11)")]
+fn test_set_kyc_status_invalid() {
+    let e = Env::default();
+    e.mock_all_auths();
+
+    let admin = Address::generate(&e);
+    let investor = Address::generate(&e);
+    let client = create_compliance(&e, &admin);
+
+    client.set_kyc_status(&admin, &investor, &4);
+}
+
+#[test]
+#[should_panic(expected = "Error(Contract, #11)")]
+fn test_kyc_bulk_update_invalid() {
+    let e = Env::default();
+    e.mock_all_auths();
+
+    let admin = Address::generate(&e);
+    let inv1 = Address::generate(&e);
+    let inv2 = Address::generate(&e);
+    let client = create_compliance(&e, &admin);
+
+    let investors = vec![&e, inv1.clone(), inv2.clone()];
+    let statuses = vec![&e, 2u32, 99u32];
+
+    client.kyc_bulk_update(&admin, &investors, &statuses);
+}
+
+#[test]
 fn test_whitelist() {
     let e = Env::default();
     e.mock_all_auths();

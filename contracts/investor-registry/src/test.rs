@@ -88,6 +88,26 @@ fn test_update_kyc() {
 }
 
 #[test]
+#[should_panic(expected = "Error(Contract, #5)")]
+fn test_update_kyc_invalid_status() {
+    let e = Env::default();
+    e.mock_all_auths();
+
+    let admin = Address::generate(&e);
+    let investor = Address::generate(&e);
+    let client = create_registry(&e, &admin);
+
+    register_investor(&client, &admin, &investor, "US", true);
+
+    client.update_kyc(
+        &admin,
+        &investor,
+        &99,
+        &String::from_str(&e, "ref"),
+    );
+}
+
+#[test]
 fn test_update_investor() {
     let e = Env::default();
     e.mock_all_auths();

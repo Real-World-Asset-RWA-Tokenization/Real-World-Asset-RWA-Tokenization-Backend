@@ -186,6 +186,10 @@ pub fn read_version(e: &Env) -> String {
     e.storage().instance().get(&VERSION_KEY).unwrap_or(String::from_str(e, "1.0.0"))
 }
 
+pub fn write_version(e: &Env, v: &String) {
+    e.storage().instance().set(&VERSION_KEY, v);
+}
+
 // ----- Freezing (SEP-0057 / T-REX) -----
 
 pub fn is_address_frozen(e: &Env, addr: &Address) -> bool {

@@ -42,6 +42,7 @@ pub enum ComplianceError {
     SelfTransfer = 8,
     AlreadyWhitelisted = 9,
     NotWhitelisted = 10,
+    InvalidKycStatus = 11,
 }
 
 #[contract]
@@ -77,6 +78,7 @@ impl Compliance {
     pub fn set_kyc_status(e: Env, admin: Address, investor: Address, status: u32) {
         admin.require_auth();
         Self::require_admin(&e, &admin);
+        Self::validate_kyc_status(&e, status);
 
         storage::write_kyc_status(&e, &investor, status);
     }
@@ -93,6 +95,7 @@ impl Compliance {
         for i in 0..len {
             let investor = investors.get(i).unwrap();
             let status = statuses.get(i).unwrap();
+            Self::validate_kyc_status(&e, status);
             storage::write_kyc_status(&e, &investor, status);
         }
     }
@@ -454,6 +457,12 @@ impl Compliance {
         let admin_role = Symbol::new(e, "ADMIN");
         if addr != &stored && !storage::has_role(e, addr, &admin_role) {
             panic_with_error!(e, ComplianceError::Unauthorized);
+        }
+    }
+
+    fn validate_kyc_status(e: &Env, status: u32) {
+        if status > 3 {
+            panic_with_error!(e, ComplianceError::InvalidKycStatus);
         }
     }
 }
